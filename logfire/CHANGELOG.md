@@ -1,3 +1,12 @@
+## [v0.15.0] (2026-12-01)
+
+* remove deprecated functionality & improve clippy coverage by @davidhewitt in https://github.com/pydantic/logfire-rust/pull/165
+* migrate from chrono to jiff by @davidhewitt in https://github.com/pydantic/logfire-rust/pull/164
+* Reuse the configured tracing dispatcher by @strawgate in https://github.com/pydantic/logfire-rust/pull/166
+* Revert "Reuse the configured tracing dispatcher (#166)" by @davidhewitt in https://github.com/pydantic/logfire-rust/pull/168
+* Support the OTLP certificate environment variables for TLS exports by @MRoci in https://github.com/pydantic/logfire-rust/pull/167
+* Warn when a token's region is unknown instead of silently using US by @theluckystrike in https://github.com/pydantic/logfire-rust/pull/170
+
 ## [v0.14.0] (2026-11-15)
 
 * Allow configuring the gRPC export channel by @cetra3 in https://github.com/pydantic/logfire-rust/pull/156
@@ -153,3 +162,4 @@ Initial release.
 [v0.13.0]: https://github.com/pydantic/logfire-rust/compare/v0.12.0..v0.13.0
 [v0.13.1]: https://github.com/pydantic/logfire-rust/compare/v0.13.0..v0.13.1
 [v0.14.0]: https://github.com/pydantic/logfire-rust/compare/v0.13.1..v0.14.0
+[v0.15.0]: https://github.com/pydantic/logfire-rust/compare/v0.14.0..v0.15.0
