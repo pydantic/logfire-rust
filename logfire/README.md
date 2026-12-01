@@ -36,7 +36,7 @@ With a logfire project set up, start by adding the `logfire` crate to your `Carg
 
 ```toml
 [dependencies]
-logfire = "0.6"
+logfire = "0.15"
 ```
 
 Then, you can use the SDK to instrument the code. Here's a simple example which counts the size of files in the current directory, creating spans for the full operation and each file read:
@@ -49,7 +49,7 @@ use std::sync::LazyLock;
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
 fn main() -> Result<()> {
-    let shutdown_handler = logfire::configure().install_panic_handler().finish()?;
+    let logfire = logfire::configure().finish()?;
 
     let mut total_size = 0u64;
 
@@ -85,7 +85,7 @@ fn main() -> Result<()> {
         size = total_size
     );
 
-    shutdown_handler.shutdown()?;
+    logfire.shutdown()?;
     Ok(())
 }
 ```
