@@ -30,6 +30,7 @@ pub struct LogfireConfigBuilder {
     pub(crate) service_name: Option<String>,
     pub(crate) service_version: Option<String>,
     pub(crate) environment: Option<String>,
+    pub(crate) instrumentation_scope: Option<String>,
     pub(crate) console_options: Option<ConsoleOptions>,
 
     // config_dir: Option<PathBuf>,
@@ -62,6 +63,7 @@ impl Default for LogfireConfigBuilder {
             service_name: None,
             service_version: None,
             environment: None,
+            instrumentation_scope: None,
             console_options: None,
             data_dir: None,
             additional_span_processors: Vec::new(),
@@ -128,6 +130,14 @@ impl LogfireConfigBuilder {
     /// [deployment environment]: https://opentelemetry.io/docs/specs/semconv/registry/attributes/deployment/#deployment-environment-name
     pub fn with_environment<T: Into<String>>(mut self, environment: T) -> Self {
         self.environment = Some(environment.into());
+        self
+    }
+
+    /// Set the instrumentation scope name used by the tracer, logger, and meter.
+    ///
+    /// Defaults to `"logfire"`.
+    pub fn with_instrumentation_scope<T: Into<String>>(mut self, instrumentation_scope: T) -> Self {
+        self.instrumentation_scope = Some(instrumentation_scope.into());
         self
     }
 

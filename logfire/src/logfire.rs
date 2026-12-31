@@ -366,6 +366,13 @@ impl Logfire {
             SendToLogfire::No => false,
         };
 
+        let instrumentation_scope = opentelemetry::InstrumentationScope::builder(
+            config
+                .instrumentation_scope
+                .unwrap_or_else(|| "logfire".to_owned()),
+        )
+        .build();
+
         let mut tracer_provider_builder = SdkTracerProvider::builder();
         let mut logger_provider_builder = SdkLoggerProvider::builder();
         let mut meter_provider_builder = SdkMeterProvider::builder();
@@ -466,7 +473,7 @@ impl Logfire {
         tracer_provider_builder = tracer_provider_builder.with_id_generator(id_generator);
 
         let tracer_provider = tracer_provider_builder.build();
-        let tracer = tracer_provider.tracer("logfire");
+        let tracer = tracer_provider.tracer_with_scope(instrumentation_scope.clone());
 
         if let Some(metrics) = config.metrics {
             for reader in metrics.additional_readers {
@@ -505,7 +512,7 @@ impl Logfire {
         }
 
         let logger_provider = logger_provider_builder.build();
-        let logger = Arc::new(logger_provider.logger("logfire"));
+        let logger = Arc::new(logger_provider.logger_with_scope(instrumentation_scope.clone()));
 
         let default_level_filter = config.default_level_filter.unwrap_or(if send_to_logfire {
             // by default, send everything to the logfire platform, for best UX
@@ -525,7 +532,7 @@ impl Logfire {
         let tracer = LogfireTracer {
             inner: tracer,
             meter_provider: meter_provider.clone(),
-            meter: meter_provider.meter("logfire"),
+            meter: meter_provider.meter_with_scope(instrumentation_scope),
             exponential_histograms,
             logger,
             handle_panics: config.install_panic_handler,
