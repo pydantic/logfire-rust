@@ -1,12 +1,80 @@
 //! Tests for `logfire::span!` macro attribute forms.
 
-use logfire::span;
-use opentelemetry_sdk::trace::InMemorySpanExporterBuilder;
+use logfire::{
+    config::{AdvancedOptions, MetricsOptions},
+    span,
+};
+use opentelemetry::{InstrumentationScope, KeyValue};
+use opentelemetry_sdk::{
+    logs::{InMemoryLogExporter, SimpleLogProcessor},
+    metrics::{InMemoryMetricExporter, PeriodicReader, reader::MetricReader},
+    trace::{InMemorySpanExporterBuilder, SimpleSpanProcessor},
+};
 
 #[path = "../src/test_utils.rs"]
 mod test_utils;
 
 use test_utils::{find_attr, find_span};
+
+#[test]
+fn test_custom_instrumentation_scope() {
+    let span_exporter = InMemorySpanExporterBuilder::new().build();
+    let log_exporter = InMemoryLogExporter::default();
+    let metric_exporter = InMemoryMetricExporter::default();
+    let metric_reader = PeriodicReader::builder(metric_exporter.clone()).build();
+    let logfire = logfire::configure()
+        .local()
+        .send_to_logfire(false)
+        .with_additional_span_processor(SimpleSpanProcessor::new(span_exporter.clone()))
+        .with_advanced_options(
+            AdvancedOptions::default()
+                .with_instrumentation_scope(
+                    InstrumentationScope::builder("my-app")
+                        .with_version("1.2.3")
+                        .with_attributes([KeyValue::new("scope.attr", "value")])
+                        .build(),
+                )
+                .with_log_processor(SimpleLogProcessor::new(log_exporter.clone())),
+        )
+        .with_metrics(Some(
+            MetricsOptions::default().with_additional_reader(metric_reader.clone()),
+        ))
+        .finish()
+        .expect("logfire configured");
+
+    let counter = logfire.metrics().u64_counter("scope_counter").build();
+    counter.add(1, &[]);
+
+    let guard = logfire::set_local_logfire(logfire);
+    let _ = span!("scope_span");
+    tracing::info!("scope_log");
+    metric_reader.force_flush().expect("metrics flushed");
+    let spans = span_exporter.get_finished_spans().expect("spans available");
+    let logs = log_exporter.get_emitted_logs().expect("logs available");
+    let metrics = metric_exporter
+        .get_finished_metrics()
+        .expect("metrics available");
+    guard.shutdown().expect("shutdown succeeds");
+
+    let checks_scope = |scope: &InstrumentationScope| {
+        scope.name() == "my-app"
+            && scope.version() == Some("1.2.3")
+            && scope
+                .attributes()
+                .any(|attr| attr.key.as_str() == "scope.attr")
+    };
+    assert!(
+        spans
+            .iter()
+            .any(|span| checks_scope(&span.instrumentation_scope))
+    );
+    assert!(logs.iter().any(|log| checks_scope(&log.instrumentation)));
+    assert!(metrics.iter().any(|batch| {
+        batch
+            .scope_metrics()
+            .any(|scope| checks_scope(scope.scope()))
+    }));
+}
 
 #[test]
 fn test_span_macro_attributes() {

@@ -12,6 +12,7 @@ use std::{
     sync::{Arc, Mutex},
 };
 
+use opentelemetry::InstrumentationScope;
 use opentelemetry_sdk::{
     logs::LogProcessor,
     metrics::reader::MetricReader,
@@ -380,6 +381,7 @@ pub struct AdvancedOptions {
     pub(crate) base_url: Option<String>,
     pub(crate) id_generator: Option<SharedIdGenerator>,
     pub(crate) resources: Vec<opentelemetry_sdk::Resource>,
+    pub(crate) instrumentation_scope: Option<InstrumentationScope>,
     pub(crate) log_record_processors: Vec<BoxedLogProcessor>,
     pub(crate) enable_tracing_metrics: bool,
     pub(crate) export: crate::exporters::ExportOptions,
@@ -414,6 +416,15 @@ impl AdvancedOptions {
     #[must_use]
     pub fn with_resource(mut self, resource: opentelemetry_sdk::Resource) -> Self {
         self.resources.push(resource);
+        self
+    }
+
+    /// Set the [`InstrumentationScope`] used by the tracer, logger, and meter.
+    ///
+    /// Defaults to a scope named `"logfire"`.
+    #[must_use]
+    pub fn with_instrumentation_scope(mut self, scope: InstrumentationScope) -> Self {
+        self.instrumentation_scope = Some(scope);
         self
     }
 
