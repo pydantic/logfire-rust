@@ -366,12 +366,10 @@ impl Logfire {
             SendToLogfire::No => false,
         };
 
-        let instrumentation_scope = opentelemetry::InstrumentationScope::builder(
-            config
-                .instrumentation_scope
-                .unwrap_or_else(|| "logfire".to_owned()),
-        )
-        .build();
+        let instrumentation_scope = advanced_options
+            .instrumentation_scope
+            .take()
+            .unwrap_or_else(|| opentelemetry::InstrumentationScope::builder("logfire").build());
 
         let mut tracer_provider_builder = SdkTracerProvider::builder();
         let mut logger_provider_builder = SdkLoggerProvider::builder();

@@ -4,6 +4,7 @@ use logfire::{
     config::{AdvancedOptions, MetricsOptions},
     span,
 };
+use opentelemetry::{InstrumentationScope, KeyValue};
 use opentelemetry_sdk::{
     logs::{InMemoryLogExporter, SimpleLogProcessor},
     metrics::{InMemoryMetricExporter, PeriodicReader, reader::MetricReader},
@@ -24,10 +25,15 @@ fn test_custom_instrumentation_scope() {
     let logfire = logfire::configure()
         .local()
         .send_to_logfire(false)
-        .with_instrumentation_scope("my-app")
         .with_additional_span_processor(SimpleSpanProcessor::new(span_exporter.clone()))
         .with_advanced_options(
             AdvancedOptions::default()
+                .with_instrumentation_scope(
+                    InstrumentationScope::builder("my-app")
+                        .with_version("1.2.3")
+                        .with_attributes([KeyValue::new("scope.attr", "value")])
+                        .build(),
+                )
                 .with_log_processor(SimpleLogProcessor::new(log_exporter.clone())),
         )
         .with_metrics(Some(
@@ -50,19 +56,23 @@ fn test_custom_instrumentation_scope() {
         .expect("metrics available");
     guard.shutdown().expect("shutdown succeeds");
 
+    let checks_scope = |scope: &InstrumentationScope| {
+        scope.name() == "my-app"
+            && scope.version() == Some("1.2.3")
+            && scope
+                .attributes()
+                .any(|attr| attr.key.as_str() == "scope.attr")
+    };
     assert!(
         spans
             .iter()
-            .any(|span| span.instrumentation_scope.name() == "my-app")
+            .any(|span| checks_scope(&span.instrumentation_scope))
     );
-    assert!(
-        logs.iter()
-            .any(|log| log.instrumentation.name() == "my-app")
-    );
+    assert!(logs.iter().any(|log| checks_scope(&log.instrumentation)));
     assert!(metrics.iter().any(|batch| {
         batch
             .scope_metrics()
-            .any(|scope| scope.scope().name() == "my-app")
+            .any(|scope| checks_scope(scope.scope()))
     }));
 }
 
