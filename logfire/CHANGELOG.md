@@ -1,3 +1,7 @@
+## [v0.16.0] (2027-01-02)
+
+* Bump MSRV to 1.95 by @cetra3 in https://github.com/pydantic/logfire-rust/pull/175
+
 ## [v0.15.0] (2026-12-01)
 
 * remove deprecated functionality & improve clippy coverage by @davidhewitt in https://github.com/pydantic/logfire-rust/pull/165
@@ -163,3 +167,4 @@ Initial release.
 [v0.13.1]: https://github.com/pydantic/logfire-rust/compare/v0.13.0..v0.13.1
 [v0.14.0]: https://github.com/pydantic/logfire-rust/compare/v0.13.1..v0.14.0
 [v0.15.0]: https://github.com/pydantic/logfire-rust/compare/v0.14.0..v0.15.0
+[v0.16.0]: https://github.com/pydantic/logfire-rust/compare/v0.15.0..v0.16.0
