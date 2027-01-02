@@ -5,9 +5,9 @@ members = ["logfire", "logfire-client", "logfire-core"]
 [workspace.package]
 edition = "2024"
 license = "MIT"
-rust-version = "1.91"
+rust-version = "1.95"
 repository = "https://github.com/pydantic/logfire-rust"
 
 [workspace.dependencies]
-logfire-core = { path = "logfire-core", version = "0.15.0" }
+logfire-core = { path = "logfire-core", version = "0.16.0" }
 thiserror = "2"

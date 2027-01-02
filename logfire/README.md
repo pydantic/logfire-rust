@@ -36,7 +36,7 @@ With a logfire project set up, start by adding the `logfire` crate to your `Carg
 
 ```toml
 [dependencies]
-logfire = "0.15"
+logfire = "0.16"
 ```
 
 Then, you can use the SDK to instrument the code. Here's a simple example which counts the size of files in the current directory, creating spans for the full operation and each file read:
