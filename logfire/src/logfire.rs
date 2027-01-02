@@ -651,13 +651,7 @@ fn install_panic_handler() {
                 return;
             }
 
-            let message = if let Some(s) = info.payload().downcast_ref::<&str>() {
-                s
-            } else if let Some(s) = info.payload().downcast_ref::<String>() {
-                s
-            } else {
-                ""
-            };
+            let message = info.payload_as_str().unwrap_or("");
 
             let location = info.location();
             tracer.export_log(
